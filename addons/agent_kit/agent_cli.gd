@@ -3,11 +3,11 @@ extends RefCounted
 
 ## Parse `--agent=verb` and `--key=value` from user args (after `--`) and cmdline.
 
-const DEFAULT_UA := "AgentKit/0.1.7 (Godot studio kit; agent tools)"
+const DEFAULT_UA := "AgentKit/0.1.8 (Godot studio kit; agent tools)"
 
 
 static func help_text() -> String:
-	return """AgentKit 0.1.7 — tools for AI agents (no gameplay).
+	return """AgentKit 0.1.8 — tools for AI agents (no gameplay).
 
 godot --path PROJECT [--resolution WxH] -- --agent=VERB [flags]
 

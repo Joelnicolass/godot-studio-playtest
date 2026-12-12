@@ -86,11 +86,12 @@ Clic en el mundo (un tablero, una unidad en 3D), no en un `Control`:
 { "click_at": { "x": 640, "y": 360 } }
 { "click_at": { "world": [12.1, 0.4, 7.0] } }
 { "click_at": { "world": [12.1, 0.4, 7.0], "button": "right" } }
+{ "click_at": { "node": "%Goblin" } }
 ```
 
-`click_at` manda lo mismo que el mouse de un jugador: un `InputEventMouseMotion` hasta el punto, después press y release, con `Input.parse_input_event` y un frame entre cada uno. Les llega a la GUI, a `_input` y a `_unhandled_input`, en ese orden: si un `Control` tapa el punto, lo toma el `Control`. `x`, `y` son píxeles del viewport, el mismo espacio que `event.position` y `get_visible_rect()`. `world` se proyecta con la `Camera3D` actual del viewport raíz (`unproject_position`): no depende de la resolución ni del tamaño de la ventana. `button`: `left` (default), `right` o `middle`. Loguea `AGENT_CLICK at=x,y button=… [world=…]`. Falla si `world` no tiene cámara 3D, si el punto queda detrás de la cámara o fuera de la pantalla. Anda dentro de `repeat`. El juego tiene que leer el clic del evento (`event.position`); `get_viewport().get_mouse_position()` con ventana sigue al mouse real.
+`click_at` manda lo mismo que el mouse de un jugador: un `InputEventMouseMotion` hasta el punto, después press y release, con `Input.parse_input_event` y un frame entre cada uno. Les llega a la GUI, a `_input` y a `_unhandled_input`, en ese orden: si un `Control` tapa el punto, lo toma el `Control`. `x`, `y` son píxeles del viewport, el mismo espacio que `event.position` y `get_visible_rect()`. `world` se proyecta con la `Camera3D` actual del viewport raíz (`unproject_position`): no depende de la resolución ni del tamaño de la ventana. `node` (una ruta o `%Nombre`) hace clic donde está ese nodo: el `global_position` de un `Node3D` proyectado igual que `world`, la posición en pantalla de un `Node2D`, o el centro de un `Control`; el flow no depende de dónde quedó la unidad ni de coordenadas de casillas. Uno solo de `x`/`y`, `world` o `node`. `button`: `left` (default), `right` o `middle`. Loguea `AGENT_CLICK at=x,y button=… [world=…|node=…]`. Falla si `world` o un `Node3D` no tienen cámara 3D, si el punto queda detrás de la cámara o fuera de la pantalla, y si el nodo falta (o la ruta está vacía), está oculto, es de otra clase o está en otro viewport (un `SubViewport` o una `Window`). Anda dentro de `repeat`. El juego tiene que leer el clic del evento (`event.position`); `get_viewport().get_mouse_position()` con ventana sigue al mouse real.
 
-Autoprueba headless (sin ventana, sin nada de ningún juego; ~2 s): `bash addons/agent_kit/selftest/click_at_selftest.sh [PROYECTO]` → `CLICK_AT_SELFTEST PASS`. Corre `selftest/click_at.json` sobre `selftest/click_at_world.tscn` con la ventana del proyecto y estirada (`canvas_items` y `viewport`), y los casos de error. El mismo JSON con ventana: `cli.sh PROYECTO flow --flow=res://addons/agent_kit/selftest/click_at.json --fail-on-error`.
+Autoprueba headless (sin ventana, sin nada de ningún juego; ~2 s): `bash addons/agent_kit/selftest/click_at_selftest.sh [PROYECTO]` → `CLICK_AT_SELFTEST PASS`. Corre `selftest/click_at.json` (clics con `x`/`y`, `world` y `node`: un `Node3D`, un `Node2D` bajo una `Camera2D` y otro en un `CanvasLayer` corrido y escalado, un `Control` girado) sobre `selftest/click_at_world.tscn` con la ventana del proyecto y estirada (`canvas_items` y `viewport`), y los casos de error. El mismo JSON con ventana: `cli.sh PROYECTO flow --flow=res://addons/agent_kit/selftest/click_at.json --fail-on-error`.
 
 Editor experimental: `experimental/agent-flow-editor/` (Vite, **pnpm**). No entra en `./install.sh`.
 
@@ -138,4 +139,4 @@ Mide que una misma corrida da el mismo resultado con relojes distintos. Genéric
 
 ## Versión
 
-0.1.7
+0.1.8
