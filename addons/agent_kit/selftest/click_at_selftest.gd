@@ -2,10 +2,10 @@ extends Node
 
 ## Self-test of the click_at flow step. Headless, no game content, no window:
 ##   godot --headless --path PROJECT res://addons/agent_kit/selftest/click_at_selftest.tscn
-## Runs click_at.json against click_at_world.tscn three times: with the project's own window
-## settings, with the root stretched in canvas_items mode, and in viewport mode (a web window that
-## changed size), then the error cases. Prints CLICK_AT_SELFTEST PASS, or FAIL with every broken
-## case, and quits 0 or 1.
+## Runs click_at.json (x/y, world and node clicks) against click_at_world.tscn three times:
+## with the project's own window settings, with the root stretched in canvas_items mode, and in
+## viewport mode (a web window that changed size), then the error cases. Prints
+## CLICK_AT_SELFTEST PASS, or FAIL with every broken case, and quits 0 or 1.
 
 const Flow := preload("res://addons/agent_kit/agent_flow.gd")
 const FLOW_PATH := "res://addons/agent_kit/selftest/click_at.json"
@@ -22,7 +22,16 @@ const ERROR_CASES := [
 	[{"click_at": {"x": "a", "y": 1}}, "must be numbers"],
 	[{"click_at": {"x": 10}}, "needs {x, y}"],
 	[{"click_at": {}}, "needs {x, y}"],
-	[{"click_at": {"x": 1, "y": 1, "world": [0, 0, 0]}}, "not both"],
+	[{"click_at": {"x": 1, "y": 1, "world": [0, 0, 0]}}, "only one"],
+	[{"click_at": {"node": "%Target", "x": 1, "y": 1}}, "only one"],
+	[{"click_at": {"node": "%Nope"}}, "missing"],
+	[{"click_at": {"node": "%Probe"}}, "not a Node3D, Node2D or Control"],
+	[{"click_at": {"node": "%Hidden"}}, "is hidden"],
+	[{"click_at": {"node": "%Hidden2D"}}, "is hidden"],
+	[{"click_at": {"node": "%Hidden3D"}}, "is hidden"],
+	[{"click_at": {"node": " "}}, "must be a path or %Name"],
+	[{"click_at": {"node": "%Behind"}}, "behind the camera"],
+	[{"click_at": {"node": "%Far"}}, "another viewport"],
 	[{"click_at": {"x": 10, "y": 10, "button": "side"}}, "button must be"],
 	[{"click_at": "%Probe"}, "click_at step must be"],
 ]
@@ -103,6 +112,13 @@ func _error_cases(scene_path: String) -> void:
 		_failures.append("no camera: want a Camera3D error, got '%s'" % no_camera)
 	else:
 		print("CLICK_AT_SELFTEST error ok: ", no_camera)
+	var no_camera_node: String = await Flow.new().run(
+		get_tree(), {"wait_first": 0.0, "steps": [{"click_at": {"node": "%Target"}}]}, OUT_DIR
+	)
+	if not no_camera_node.contains("Camera3D"):
+		_failures.append("node without a camera: want a Camera3D error, got '%s'" % no_camera_node)
+	else:
+		print("CLICK_AT_SELFTEST error ok: ", no_camera_node)
 	var pixels: String = await Flow.new().run(
 		get_tree(), {"wait_first": 0.0, "steps": [{"click_at": {"x": 300, "y": 200}}]}, OUT_DIR
 	)

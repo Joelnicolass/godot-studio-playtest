@@ -22,7 +22,7 @@ If the slice needs a starting context you cannot see in the product scene and th
 
 You may create flows, fixtures and harness files under `res://agent/` only. Do not edit business rules (`scenes/`, `src/`, resources, `project.godot`, InputMap). Put the tree in the report; do not stop for `PLAN_OK`. Template: [plan.md](plan.md).
 
-Player actions are InputMap `press`, a real UI control (`click` / `type`), or a mouse click in the world (`click_at` on a board cell or a 3D point, `world: [x, y, z]` from the game). A missing action is a product bug — do not send keycodes and do not add the mapping. The harness does not move or force state.
+Player actions are InputMap `press`, a real UI control (`click` / `type`), or a mouse click in the world (`click_at` on a node the player sees, `node: "%Goblin"`, or on a board cell or 3D point, `world: [x, y, z]` from the game). A missing action is a product bug — do not send keycodes and do not add the mapping. The harness does not move or force state.
 
 ## 1. What to exercise
 
@@ -47,7 +47,7 @@ addons/agent_kit/cli.sh /ABS/GODOT_ROOT capture --out=res://agent/out/playtest.p
 addons/agent_kit/cli.sh /ABS/GODOT_ROOT flow --flow=boot_smoke.json --out=res://agent/out --fail-on-error
 ```
 
-Grep `AGENT_OK`, `AGENT_FAIL`, `AGENT_STEP`, `AGENT_STEP_ERROR`, `AGENT_ERRORS`, `ERROR:`, `SCRIPT ERROR:`, `WARNING:`. Turn-based UI: `try_click` + `repeat`. Board or 3D clicks: `click_at` with `world`. **Do not** `godot -s /tmp/capture.gd`.
+Grep `AGENT_OK`, `AGENT_FAIL`, `AGENT_STEP`, `AGENT_STEP_ERROR`, `AGENT_ERRORS`, `ERROR:`, `SCRIPT ERROR:`, `WARNING:`. Turn-based UI: `try_click` + `repeat`. Board or 3D clicks: `click_at` with `node` or `world`. **Do not** `godot -s /tmp/capture.gd`.
 
 `--fail-on-error` fails the run if the engine logged ERROR / SCRIPT ERROR even when clicks “worked”. Include that log in the report.
 

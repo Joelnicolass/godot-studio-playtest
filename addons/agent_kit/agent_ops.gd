@@ -155,10 +155,12 @@ static func _pointer_click(button: BaseButton, spec: String) -> String:
 
 
 ## Clicks the game's world, not a Control: `{x, y}` in viewport pixels (the space of
-## `event.position` and `get_visible_rect()`), or `{world: [x, y, z]}` projected with the root
-## viewport's Camera3D. Optional `button`: left (default), right, middle. Sends what a player's
-## mouse sends: a motion to the point, then press and release, through `Input.parse_input_event`,
-## so the GUI, `_input` and `_unhandled_input` get it in that order. A Control on top takes it.
+## `event.position` and `get_visible_rect()`), `{world: [x, y, z]}` projected with the root
+## viewport's Camera3D, or `{node: "%Unit"}`: a Node3D's `global_position` projected the same way,
+## a Node2D's position on screen, or a Control's center. Optional `button`: left (default), right,
+## middle. Sends what a player's mouse sends: a motion to the point, then press and release,
+## through `Input.parse_input_event`, so the GUI, `_input` and `_unhandled_input` get it in that
+## order. A Control on top takes it.
 static func click_at(tree: SceneTree, spec: Dictionary) -> String:
 	var viewport: Viewport = tree.root
 	var button_name := str(spec.get("button", "left")).strip_edges().to_lower()
@@ -166,28 +168,33 @@ static func click_at(tree: SceneTree, spec: Dictionary) -> String:
 		return "click_at button must be left, right or middle (got %s)" % button_name
 	var button: MouseButton = _CLICK_BUTTONS[button_name]
 	var has_xy := spec.has("x") or spec.has("y")
+	if int(has_xy) + int(spec.has("world")) + int(spec.has("node")) > 1:
+		return "click_at takes {x, y}, {world} or {node}: only one"
 	var point := Vector2.ZERO
 	var world_label := ""
 	if spec.has("world"):
-		if has_xy:
-			return "click_at takes {x, y} or {world}, not both"
 		var parsed: Variant = _vector3(spec["world"])
 		if parsed == null:
 			return "click_at world must be [x, y, z] numbers (got %s)" % str(spec["world"])
 		var world: Vector3 = parsed
-		var camera := viewport.get_camera_3d()
-		if camera == null:
-			return "click_at world needs a current Camera3D in the root viewport (there is none)"
-		if camera.is_position_behind(world):
-			return "click_at world %s is behind the camera %s" % [_fmt3(world), camera.name]
-		point = camera.unproject_position(world)
+		var projected: Variant = _project(viewport, world, "world %s" % _fmt3(world))
+		if projected is String:
+			return projected
+		point = projected
 		world_label = " world=%s" % _fmt3(world)
+	elif spec.has("node"):
+		var node_spec := str(spec["node"])
+		var on_screen: Variant = _node_point(tree, viewport, node_spec)
+		if on_screen is String:
+			return on_screen
+		point = on_screen
+		world_label = " node=%s" % node_spec
 	elif spec.has("x") and spec.has("y"):
 		if not _is_number(spec["x"]) or not _is_number(spec["y"]):
 			return "click_at x and y must be numbers (got %s, %s)" % [str(spec["x"]), str(spec["y"])]
 		point = Vector2(float(spec["x"]), float(spec["y"]))
 	else:
-		return "click_at needs {x, y} in viewport pixels or {world: [x, y, z]}"
+		return "click_at needs {x, y} in viewport pixels, {world: [x, y, z]} or {node: path}"
 	var rect := viewport.get_visible_rect()
 	if not rect.has_point(point):
 		return (
@@ -206,6 +213,42 @@ static func click_at(tree: SceneTree, spec: Dictionary) -> String:
 	_pointer_at = screen
 	print("AGENT_CLICK at=%s button=%s%s" % [_fmt2(point), button_name, world_label])
 	return ""
+
+
+## Where `world` falls on screen with the root viewport's current Camera3D, or why it cannot be
+## clicked (no camera, behind it).
+static func _project(viewport: Viewport, world: Vector3, what: String) -> Variant:
+	var camera := viewport.get_camera_3d()
+	if camera == null:
+		return "click_at %s needs a current Camera3D in the root viewport (there is none)" % what
+	if camera.is_position_behind(world):
+		return "click_at %s is behind the camera %s" % [what, camera.name]
+	return camera.unproject_position(world)
+
+
+## The point on screen of the node at `node_spec` in the current scene, or why it has none.
+static func _node_point(tree: SceneTree, viewport: Viewport, node_spec: String) -> Variant:
+	if node_spec.strip_edges().is_empty():
+		return "click_at node must be a path or %Name (got an empty one)"
+	var node := resolve(current_scene(tree), node_spec)
+	if node == null:
+		return "click_at node %s: missing" % node_spec
+	if not (node is Node3D or node is CanvasItem):
+		return "click_at node %s is %s, not a Node3D, Node2D or Control" % [node_spec, node.get_class()]
+	if node.get_viewport() != viewport:
+		return (
+			"click_at node %s is in another viewport (a SubViewport or a Window): click it with {x, y}"
+			% node_spec
+		)
+	if not node.call(&"is_visible_in_tree"):
+		return "click_at node %s is hidden" % node_spec
+	if node is Node3D:
+		var world := (node as Node3D).global_position
+		return _project(viewport, world, "node %s at %s" % [node_spec, _fmt3(world)])
+	var item := node as CanvasItem
+	if item is Control:
+		return item.get_global_transform_with_canvas() * ((item as Control).size / 2.0)
+	return item.get_global_transform_with_canvas().origin
 
 
 static func _send_pointer_motion(pos: Vector2, relative: Vector2) -> void:

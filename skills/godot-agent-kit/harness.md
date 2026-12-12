@@ -28,7 +28,7 @@ A public product API is allowed only if the **game** already needs it (load, gen
 
 ## Player actions
 
-The runner rejects `call` on a product node, `seed`, and `time_scale`. It also rejects a harness that moves, injects keys, or calls into the product. Play with `click` (the pointer must hit the control), `click_at` (a pointer click on the world: a board cell, a 3D point) or InputMap `press`.
+The runner rejects `call` on a product node, `seed`, and `time_scale`. It also rejects a harness that moves, injects keys, or calls into the product. Play with `click` (the pointer must hit the control), `click_at` (a pointer click on the world: a node, a board cell, a 3D point) or InputMap `press`.
 
 ## Order
 

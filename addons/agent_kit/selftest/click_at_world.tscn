@@ -33,11 +33,14 @@ mesh = SubResource("marker_mesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.2, 2)
 mesh = SubResource("marker_mesh")
 
-[node name="Probe" type="Node" parent="." node_paths=PackedStringArray("camera", "cover")]
+[node name="Probe" type="Node" parent="." node_paths=PackedStringArray("camera", "cover", "turned", "world_2d", "scaled_2d")]
 unique_name_in_owner = true
 script = ExtResource("1")
 camera = NodePath("../Camera")
 cover = NodePath("../Hud/Cover")
+turned = NodePath("../Hud/Turned")
+world_2d = NodePath("../World2D")
+scaled_2d = NodePath("../Shifted/Scaled2D")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
@@ -46,3 +49,62 @@ unique_name_in_owner = true
 offset_right = 160.0
 offset_bottom = 60.0
 text = "Cover"
+
+[node name="Target" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 1)
+
+[node name="Behind" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 50)
+
+[node name="Spot" type="Node2D" parent="Hud"]
+unique_name_in_owner = true
+position = Vector2(500, 400)
+
+[node name="Hidden" type="Control" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+offset_left = 300.0
+offset_top = 300.0
+offset_right = 340.0
+offset_bottom = 340.0
+
+[node name="Inner" type="SubViewport" parent="."]
+
+[node name="Far" type="Marker3D" parent="Inner"]
+unique_name_in_owner = true
+
+[node name="Hidden2D" type="Node2D" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+position = Vector2(300, 300)
+
+[node name="Hidden3D" type="Marker3D" parent="."]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
+
+[node name="Turned" type="Button" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 600.0
+offset_top = 120.0
+offset_right = 720.0
+offset_bottom = 160.0
+rotation = 0.6
+text = "Turned"
+
+[node name="Cam2D" type="Camera2D" parent="."]
+position = Vector2(200, 100)
+
+[node name="World2D" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(260, 140)
+
+[node name="Shifted" type="CanvasLayer" parent="."]
+offset = Vector2(100, 50)
+scale = Vector2(2, 2)
+
+[node name="Scaled2D" type="Node2D" parent="Shifted"]
+unique_name_in_owner = true
+position = Vector2(150, 120)

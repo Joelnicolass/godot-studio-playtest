@@ -38,6 +38,35 @@
     },
     { "assert": { "node": "%Probe", "prop": "clicks", "equals": 5 } },
     { "assert": { "node": "%Probe", "prop": "hit_x", "gte": -0.05, "lte": 0.05 } },
-    { "assert": { "node": "%Probe", "prop": "hit_z", "gte": -0.05, "lte": 0.05 } }
+    { "assert": { "node": "%Probe", "prop": "hit_z", "gte": -0.05, "lte": 0.05 } },
+
+    { "click_at": { "node": "%Target" } },
+    { "assert": { "node": "%Probe", "prop": "clicks", "equals": 6 } },
+    { "assert": { "node": "%Probe", "prop": "hit_x", "gte": 1.45, "lte": 1.55 } },
+    { "assert": { "node": "%Probe", "prop": "hit_z", "gte": 0.95, "lte": 1.05 } },
+
+    { "click_at": { "node": "%Spot", "button": "right" } },
+    { "assert": { "node": "%Probe", "prop": "clicks", "equals": 7 } },
+    { "assert": { "node": "%Probe", "prop": "last_button", "equals": 2 } },
+    { "assert": { "node": "%Probe", "prop": "last_x", "gte": 499.5, "lte": 500.5 } },
+    { "assert": { "node": "%Probe", "prop": "last_y", "gte": 399.5, "lte": 400.5 } },
+
+    { "click_at": { "node": "%Cover" } },
+    { "assert": { "node": "%Probe", "prop": "cover_presses", "equals": 2 } },
+    { "assert": { "node": "%Probe", "prop": "clicks", "equals": 7 } },
+
+    { "click_at": { "node": "%World2D" } },
+    { "assert": { "node": "%Probe", "prop": "clicks", "equals": 8 } },
+    { "assert": { "node": "%Probe", "prop": "gap_world_2d", "gte": 0, "lte": 0.5 } },
+
+    { "click_at": { "node": "%Scaled2D" } },
+    { "assert": { "node": "%Probe", "prop": "clicks", "equals": 9 } },
+    { "assert": { "node": "%Probe", "prop": "gap_scaled_2d", "gte": 0, "lte": 0.5 } },
+    { "assert": { "node": "%Probe", "prop": "last_x", "gte": 399.5, "lte": 400.5 } },
+    { "assert": { "node": "%Probe", "prop": "last_y", "gte": 289.5, "lte": 290.5 } },
+
+    { "click_at": { "node": "%Turned" } },
+    { "assert": { "node": "%Probe", "prop": "turned_presses", "equals": 1 } },
+    { "assert": { "node": "%Probe", "prop": "clicks", "equals": 9 } }
   ]
 }
